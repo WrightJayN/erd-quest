@@ -20,6 +20,7 @@
       this.opts = opts || {};
       this.d = { nodes: [], edges: [] };
       this.sel = null; // {type:'node'|'edge', id}
+      this.multi = new Set(); // ids of nodes in a multi-selection (2 or more)
       this.view = { x: 0, y: 0, k: 1 };
       this.marks = { ok: new Set(), bad: new Set(), okEdges: new Set(), badEdges: new Set() };
       this.showMarks = true;
@@ -27,6 +28,7 @@
       this.hist = []; this.fut = [];
       this.build();
       this.bind();
+      this.buildBar();
     }
 
     /* ---------------- setup ---------------- */
@@ -53,10 +55,8 @@
       this.svg.addEventListener('pointerdown', (e) => this.onDown(e));
       window.addEventListener('pointermove', (e) => this.onMove(e));
       window.addEventListener('pointerup', (e) => this.onUp(e));
-      this.svg.addEventListener('dblclick', (e) => {
-        const g = e.target.closest('[data-node]');
-        if (g) this.rename(g.dataset.node);
-      });
+      // right-click is used for multi-select, so suppress the browser menu on the canvas
+      this.svg.addEventListener('contextmenu', (e) => e.preventDefault());
       this.svg.addEventListener('wheel', (e) => {
         e.preventDefault();
         const r = this.svg.getBoundingClientRect();
@@ -73,7 +73,7 @@
     load(d, keepView) {
       this.d = JSON.parse(JSON.stringify(d || { nodes: [], edges: [] }));
       this.hist = []; this.fut = [];
-      this.sel = null;
+      this.sel = null; this.multi.clear();
       this.render();
       if (!keepView) this.fit();
       this.emitSelect();
@@ -139,10 +139,18 @@
       say(`“${rel.name}” is now an aggregate. Link an outer relationship (diamond) to the dashed box.`, 'info');
       return n;
     }
+    hasSelection() { return !!this.sel || this.multi.size > 0; }
     deleteSelection() {
-      if (!this.sel) return;
+      if (!this.hasSelection()) return;
       this.snapshot();
-      if (this.sel.type === 'node') {
+      if (this.multi.size > 1) {
+        const ids = new Set(this.multi);
+        const gone = new Set([...ids, ...this.d.nodes.filter((n) => n.kind === 'aggregate' && ids.has(n.rel)).map((n) => n.id)]);
+        this.d.nodes = this.d.nodes.filter((n) => !gone.has(n.id));
+        this.d.edges = this.d.edges.filter((e) => !gone.has(e.a) && !gone.has(e.b));
+        this.d.nodes.forEach((n) => { if (ids.has(n.supertype)) n.supertype = null; });
+        if (this.opts.onToast) this.opts.onToast(`Deleted ${ids.size} shapes. Ctrl+Z brings them back.`, 'info');
+      } else if (this.sel.type === 'node') {
         const id = this.sel.id;
         const gone = new Set([id, ...this.d.nodes.filter((n) => n.kind === 'aggregate' && n.rel === id).map((n) => n.id)]);
         this.d.nodes = this.d.nodes.filter((n) => !gone.has(n.id));
@@ -151,7 +159,7 @@
       } else {
         this.d.edges = this.d.edges.filter((e) => e.id !== this.sel.id);
       }
-      this.sel = null;
+      this.sel = null; this.multi.clear();
       this.changed(); this.emitSelect();
     }
     connect(aId, bId) {
@@ -207,7 +215,40 @@
     }
 
     /* ---------------- selection ---------------- */
-    select(type, id) { this.sel = type ? { type, id } : null; this.render(); this.emitSelect(); }
+    select(type, id) { this.sel = type ? { type, id } : null; this.multi.clear(); this.render(); this.emitSelect(); }
+    /** replace the selection with several nodes (0 clears, 1 is a normal selection) */
+    selectMany(ids) {
+      const list = [...new Set(ids)].filter((id) => this.node(id));
+      if (list.length <= 1) return this.select(list.length ? 'node' : null, list[0]);
+      this.sel = null; this.multi = new Set(list);
+      this.render(); this.emitSelect();
+    }
+    /** add/remove one node to the multi-selection (starting from the current single selection) */
+    toggleMulti(id) {
+      const set = new Set(this.multi);
+      if (!set.size && this.sel && this.sel.type === 'node') set.add(this.sel.id);
+      if (set.has(id)) set.delete(id); else set.add(id);
+      this.selectMany([...set]);
+    }
+    buildBar() {
+      const bar = document.createElement('div');
+      bar.className = 'selbar hidden';
+      bar.innerHTML = '<span class="selcount"></span><button data-sb="del" class="danger">Delete</button><button data-sb="clear">Clear</button>';
+      bar.addEventListener('pointerdown', (e) => e.stopPropagation());
+      bar.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-sb]');
+        if (!b) return;
+        if (b.dataset.sb === 'del') this.deleteSelection(); else this.select(null);
+      });
+      this.wrap.appendChild(bar);
+      this.bar = bar;
+    }
+    updateBar() {
+      if (!this.bar) return;
+      const n = this.multi.size;
+      this.bar.classList.toggle('hidden', n < 2);
+      this.bar.querySelector('.selcount').textContent = `${n} selected · drag to move`;
+    }
     emitSelect() { if (this.opts.onSelect) this.opts.onSelect(this.sel); }
 
     /* ---------------- geometry ---------------- */
@@ -299,6 +340,8 @@
       this.gEdges.textContent = '';
       this.gNodes.textContent = '';
       this.d.nodes.filter((n) => n.kind === 'aggregate').forEach((n) => this.aggBox(n));
+      if (this.multi.size) { [...this.multi].forEach((id) => { if (!this.node(id)) this.multi.delete(id); }); if (this.multi.size < 2) this.multi.clear(); }
+      this.updateBar();
       const byId = new Map(this.d.nodes.map((n) => [n.id, n]));
       // group parallel edges
       const groups = new Map();
@@ -355,7 +398,7 @@
 
     renderNode(n) {
       const { w, h } = this.size(n);
-      const isSel = this.sel && this.sel.type === 'node' && this.sel.id === n.id;
+      const isSel = (this.sel && this.sel.type === 'node' && this.sel.id === n.id) || this.multi.has(n.id);
       const mark = this.showMarks ? (this.marks.bad.has(n.id) ? 'bad' : this.marks.ok.has(n.id) ? 'ok' : '') : '';
       const g = el('g', { class: `node ${n.kind} ${isSel ? 'sel' : ''} ${mark}`, 'data-node': n.id, transform: `translate(${n.x},${n.y})` }, n.kind === 'aggregate' ? this.gAggs : this.gNodes);
       const hw = w / 2, hh = h / 2;
@@ -409,7 +452,7 @@
 
     /* ---------------- pointer interaction ---------------- */
     onDown(e) {
-      if (e.button !== 0 && e.button !== 1) return;
+      if (e.button !== 0 && e.button !== 1 && e.button !== 2) return;
       this.hideRename(true);
       const handle = e.target.closest('[data-handle]');
       const nodeG = e.target.closest('[data-node]');
@@ -422,8 +465,36 @@
         e.preventDefault();
         return;
       }
+      if (e.button === 2) {
+        // right-click a shape = add/remove it from the selection; right-drag on empty canvas = box select
+        if (nodeG) { this.toggleMulti(nodeG.dataset.node); e.preventDefault(); return; }
+        if (edgeG) return;
+        this.drag = { mode: 'marquee', x0: p.x, y0: p.y, add: e.ctrlKey || e.metaKey, moved: false, sx: e.clientX, sy: e.clientY };
+        this.marquee = el('rect', { class: 'marquee', x: p.x, y: p.y, width: 0, height: 0 }, this.gTemp);
+        e.preventDefault();
+        return;
+      }
       if (nodeG && e.button === 0) {
         const n = this.node(nodeG.dataset.node);
+        if (e.ctrlKey || e.metaKey) { this.toggleMulti(n.id); e.preventDefault(); return; }
+        // double-click (two quick presses on the same shape) = rename. Detected here because the canvas is re-rendered on every press.
+        const now = performance.now(), ld = this.lastDown;
+        this.lastDown = { id: n.id, t: now, x: e.clientX, y: e.clientY };
+        if (ld && ld.id === n.id && now - ld.t < 450 && Math.hypot(e.clientX - ld.x, e.clientY - ld.y) < 8 && !e.shiftKey) {
+          this.lastDown = null; this.drag = null;
+          this.select('node', n.id);
+          e.preventDefault();
+          this.rename(n.id);
+          return;
+        }
+        if (this.multi.size > 1 && this.multi.has(n.id) && !e.shiftKey) {
+          // drag any selected shape: the whole selection moves together
+          const ids = new Set();
+          this.multi.forEach((id) => { const m = this.node(id); if (m && m.kind === 'aggregate') this.aggMoveSet(m).forEach((x) => ids.add(x)); else ids.add(id); });
+          this.drag = { mode: 'move', id: n.id, moved: false, sx: e.clientX, sy: e.clientY, px: p.x, py: p.y, group: [...ids].map((id) => { const m = this.node(id); return { m, x: m.x, y: m.y }; }) };
+          e.preventDefault();
+          return;
+        }
         if (e.shiftKey) { this.drag = { mode: 'link', from: n.id }; this.tempLine = el('line', { x1: n.x, y1: n.y, x2: p.x, y2: p.y, class: 'templine' }, this.gTemp); e.preventDefault(); return; }
         this.select('node', n.id);
         this.drag = { mode: 'move', id: n.id, dx: p.x - n.x, dy: p.y - n.y, moved: false, sx: e.clientX, sy: e.clientY };
@@ -448,6 +519,11 @@
         if (this.drag.group) this.drag.group.forEach((g) => { g.m.x = Math.round(g.x + p.x - this.drag.px); g.m.y = Math.round(g.y + p.y - this.drag.py); });
         else { n.x = Math.round(p.x - this.drag.dx); n.y = Math.round(p.y - this.drag.dy); }
         this.render();
+      } else if (this.drag.mode === 'marquee') {
+        if (Math.hypot(e.clientX - this.drag.sx, e.clientY - this.drag.sy) > 3) this.drag.moved = true;
+        const x = Math.min(p.x, this.drag.x0), y = Math.min(p.y, this.drag.y0);
+        this.marquee.setAttribute('x', x); this.marquee.setAttribute('y', y);
+        this.marquee.setAttribute('width', Math.abs(p.x - this.drag.x0)); this.marquee.setAttribute('height', Math.abs(p.y - this.drag.y0));
       } else if (this.drag.mode === 'pan') {
         this.view.x = this.drag.vx + e.clientX - this.drag.sx;
         this.view.y = this.drag.vy + e.clientY - this.drag.sy;
@@ -466,6 +542,16 @@
       const d = this.drag;
       this.drag = null;
       this.svg.classList.remove('panning');
+      if (d.mode === 'marquee') {
+        this.gTemp.textContent = ''; this.marquee = null;
+        if (!d.moved) { this.select(null); return; }
+        const p = this.toWorld(e.clientX, e.clientY);
+        const x0 = Math.min(p.x, d.x0), x1 = Math.max(p.x, d.x0), y0 = Math.min(p.y, d.y0), y1 = Math.max(p.y, d.y0);
+        const hit = this.d.nodes.filter((n) => n.kind !== 'aggregate' && n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1).map((n) => n.id);
+        const prev = d.add ? [...this.multi, ...(this.sel && this.sel.type === 'node' ? [this.sel.id] : [])] : [];
+        this.selectMany([...prev, ...hit]);
+        return;
+      }
       if (d.mode === 'move' && d.moved) this.changed();
       else if (d.mode === 'pan' && !d.moved) this.select(null);
       else if (d.mode === 'link') {

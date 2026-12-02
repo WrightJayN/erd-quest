@@ -66,6 +66,7 @@
       <nav class="tabs">
         <button data-tab="erd" class="active"><b>1</b> Build the ERD</button>
         <button data-tab="rel"><b>2</b> Relational notation</button>
+        <button data-tab="sql"><b>3</b> SQL</button>
       </nav>
       <div id="erdPane" class="pane">
         <div id="canvasWrap" class="canvaswrap">
@@ -87,6 +88,13 @@
         </div>
         <div id="relBody" class="relbody"></div>
       </div>
+      <div id="sqlPane" class="pane hidden">
+        <div id="sqlSubtabs" class="subtabs">
+          <button data-ssub="ddl" class="active">📜 CREATE TABLE</button>
+          <button data-ssub="run">▶ Try it (run SQL)</button>
+        </div>
+        <div id="sqlBody" class="relbody"></div>
+      </div>
     </section>
 
     <aside class="side">
@@ -105,6 +113,7 @@
 
   <script src="js/model.js"></script>
   <script src="js/levels.js"></script>
+  <script src="js/sqlgen.js"></script>
   <script src="js/checker.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/app.js"></script>

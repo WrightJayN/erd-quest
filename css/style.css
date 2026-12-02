@@ -357,3 +357,29 @@ input.rename { position: absolute; z-index: 5; height: 34px; border: 2px solid v
 :root { --agg-fill: rgba(214, 96, 40, .05); --agg-stroke: #c2571f; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --agg-fill: rgba(255, 150, 90, .06); --agg-stroke: #f0975f; } }
 :root[data-theme="dark"] { --agg-fill: rgba(255, 150, 90, .06); --agg-stroke: #f0975f; }
+
+/* ---- stage 3: SQL ---- */
+.sqlsrc { align-items: center; margin: 4px 0 12px; }
+.sqlsrc .seg button[disabled] { opacity: .45; cursor: not-allowed; }
+.sqlcode, .sqlinput { font-family: ui-monospace, Consolas, "Cascadia Mono", monospace; font-size: 13px; line-height: 1.5; background: #0f2236; color: #e6eef7; border-radius: 10px; padding: 12px 14px; }
+.sqlcode { overflow: auto; margin: 0 0 12px; white-space: pre; max-height: 55vh; }
+.sqlinput { width: 100%; resize: vertical; border: 1px solid var(--line); margin-bottom: 8px; box-sizing: border-box; }
+.sqlquick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.btnchip { cursor: pointer; border: 1px solid var(--line); background: var(--panel); font: inherit; font-size: 12px; font-weight: 700; }
+.btnchip:hover { border-color: var(--navy); }
+.sqlout { margin-top: 12px; }
+.sqltbl { overflow: auto; max-height: 45vh; border: 1px solid var(--line); border-radius: 8px; }
+.sqltbl table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.sqltbl th, .sqltbl td { padding: 5px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.sqltbl th { background: var(--gold-soft); position: sticky; top: 0; }
+.sqltbl td.nul { color: var(--muted); font-style: italic; }
+.sqlerr { background: var(--bad-soft); border: 1px solid var(--bad); border-radius: 8px; padding: 10px 12px; }
+.sqlerr p { margin: 6px 0 0; }
+
+/* ---- multi-select ---- */
+.marquee { fill: rgba(242, 183, 5, .12); stroke: var(--gold); stroke-width: 1.5; stroke-dasharray: 5 4; pointer-events: none; }
+.selbar { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--gold); border-radius: 99px; padding: 5px 8px 5px 14px; box-shadow: var(--shadow); font-weight: 700; font-size: 13px; }
+.selbar.hidden { display: none; }
+.selbar button { border: 1px solid var(--line); background: var(--panel); border-radius: 99px; padding: 3px 12px; font-weight: 700; cursor: pointer; font-size: 12.5px; }
+.selbar button.danger { color: var(--bad); border-color: var(--bad-soft); }
+.selbar button.danger:hover { background: var(--bad-soft); border-color: var(--bad); }

@@ -112,9 +112,10 @@
     $$('.tabs [data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
     $('#erdPane').classList.toggle('hidden', t !== 'erd');
     $('#relPane').classList.toggle('hidden', t !== 'rel');
+    $('#sqlPane').classList.toggle('hidden', t !== 'sql');
     $('#palette').classList.toggle('dim', t !== 'erd');
     renderProps();
-    if (t === 'erd') runCheck(); else renderRel();
+    if (t === 'erd') runCheck(); else if (t === 'rel') renderRel(); else renderSql();
   }
   $$('.tabs [data-tab]').forEach((b) => (b.onclick = () => setTab(b.dataset.tab)));
 
@@ -182,10 +183,11 @@
     if (document.body.dataset.screen !== 'game' || S.tab !== 'erd') return;
     const tag = (e.target.tagName || '').toLowerCase();
     if (['input', 'textarea', 'select'].includes(tag)) return;
-    if ((e.key === 'Delete' || e.key === 'Backspace') && editor.sel) { e.preventDefault(); editor.deleteSelection(); }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && editor.hasSelection()) { e.preventDefault(); editor.deleteSelection(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? editor.redo() : editor.undo(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); editor.redo(); }
     else if (e.key === 'F2' && editor.sel && editor.sel.type === 'node') { e.preventDefault(); editor.rename(editor.sel.id); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); editor.selectMany(editor.data.nodes.filter((n) => n.kind !== 'aggregate').map((n) => n.id)); }
     else if (e.key === 'Escape') editor.select(null);
   });
 
@@ -629,12 +631,120 @@
   }
   $$('#relSubtabs [data-sub]').forEach((b) => (b.onclick = () => { S.relSub = b.dataset.sub; renderRel(); }));
 
+  /* ---------------- SQL stage ---------------- */
+  const sqlState = { sub: 'ddl', src: 'erd', db: null, dbKey: '', result: null };
+  function sqlRelations() {
+    if (sqlState.src === 'mine') return stuRelsAsNotation();
+    return ERD.toRelational(ERD.parse(savedDiagram())).relations;
+  }
+  function renderSql() {
+    if (!S.levelId) return;
+    $$('#sqlSubtabs [data-ssub]').forEach((b) => b.classList.toggle('active', b.dataset.ssub === sqlState.sub));
+    const st = lvl(S.levelId);
+    const hasMine = st.rels.some((r) => r.name.trim() && r.attrs.some((a) => a.name.trim()));
+    if (sqlState.src === 'mine' && !hasMine) sqlState.src = 'erd';
+    const out = ERD.toSQL(sqlRelations());
+    $('#feedback').innerHTML = `<h3>Stage 3: SQL</h3><p class="small muted">Your relations become <code>CREATE TABLE</code> statements. Primary keys become <code>PRIMARY KEY</code>, foreign keys become <code>FOREIGN KEY … REFERENCES</code>. Column types are guesses from the names, so adjust them if the scenario says otherwise.</p>${out.warnings.length ? `<div class="notes">${out.warnings.map((w) => `<p>⚠ ${esc(w)}</p>`).join('')}</div>` : ''}`;
+    const srcPick = `<div class="row sqlsrc"><span class="small muted">Build the SQL from:</span>
+      <div class="seg" data-seg="sqlsrc"><button class="${sqlState.src === 'erd' ? 'on' : ''}" data-v="erd">My ERD (auto-converted)</button><button class="${sqlState.src === 'mine' ? 'on' : ''}" data-v="mine" ${hasMine ? '' : 'disabled title="Write some relations in stage 2 first"'}>My relational notation</button></div></div>`;
+    const body = $('#sqlBody');
+    if (!out.tables.length) {
+      body.innerHTML = `${srcPick}<p class="muted">Nothing to convert yet. Build an ERD in tab 1 (or write relations in tab 2) and the SQL appears here.</p>`;
+      return;
+    }
+    if (sqlState.sub === 'ddl') {
+      body.innerHTML = `<div class="relintro"><p>Each relation becomes a table. Parent tables come first so every <code>REFERENCES</code> points at a table that already exists.</p></div>${srcPick}
+        <pre class="sqlcode" id="ddlCode">${esc(out.ddl)}</pre>
+        <div class="row"><button class="btn ghost sm" id="copyDdl">Copy SQL</button><button class="btn primary sm" id="tryIt">▶ Run it on sample data</button></div>`;
+      $('#copyDdl').onclick = () => navigator.clipboard && navigator.clipboard.writeText(out.ddl).then(() => toast('Copied to clipboard', 'good'), () => toast('Could not copy', 'warn'));
+      $('#tryIt').onclick = () => { sqlState.sub = 'run'; renderSql(); };
+      return;
+    }
+    // run mode
+    body.innerHTML = `<div class="relintro"><p>Your tables are created in a throwaway database in this page, with a few made-up rows in each. Write any SQL below. Try an <code>INSERT</code> that breaks a foreign key and see what the database does.</p></div>${srcPick}
+      <div class="sqlquick" id="sqlQuick"></div>
+      <textarea id="sqlInput" class="sqlinput" spellcheck="false" rows="5"></textarea>
+      <div class="row"><button class="btn primary sm" id="sqlRun">▶ Run (Ctrl+Enter)</button><button class="btn ghost sm" id="sqlReset" title="Drop everything and recreate the tables with fresh sample rows">↺ Reset database</button><button class="btn ghost sm" id="sqlSeedShow">Show sample INSERTs</button></div>
+      <div id="sqlOut" class="sqlout"><p class="muted small">Loading SQL engine…</p></div>`;
+    const input = $('#sqlInput');
+    input.value = st.sql || `SELECT * FROM ${out.tables[0]};`;
+    const quick = [...out.tables.map((t) => [`View ${t}`, `SELECT * FROM ${t};`])];
+    const rels = sqlRelations().filter((r) => r.name && r.attrs.some((a) => a.name));
+    const byName = new Map(rels.map((r) => [r.name, r]));
+    rels.forEach((r) => (r.fks || []).forEach((f) => {
+      const p = byName.get(f.ref);
+      const pk = p && p.attrs.filter((a) => a.pk && a.name);
+      if (!p || p === r || pk.length !== f.attrs.length) return;
+      const [a, b] = [ERD.sqlIdent(r.name), ERD.sqlIdent(p.name)];
+      quick.push([`Join ${r.name} + ${p.name}`, `SELECT *\nFROM ${a}\nJOIN ${b}\n  ON ${f.attrs.map((c, i) => `${a}.${ERD.sqlIdent(c)} = ${b}.${ERD.sqlIdent(pk[i].name)}`).join('\n AND ')};`]);
+    }));
+    $('#sqlQuick').innerHTML = quick.slice(0, 14).map(([l], i) => `<button class="chip btnchip" data-q="${i}">${esc(l)}</button>`).join('');
+    $('#sqlQuick').onclick = (e) => { const b = e.target.closest('[data-q]'); if (b) { input.value = quick[+b.dataset.q][1]; input.focus(); } };
+    input.oninput = () => { st.sql = input.value; save(); };
+    input.onkeydown = (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runSql(out); } };
+    $('#sqlRun').onclick = () => runSql(out);
+    $('#sqlReset').onclick = () => { sqlState.db = null; sqlState.result = null; runSql(out, true); };
+    $('#sqlSeedShow').onclick = () => { input.value = out.seed; st.sql = input.value; save(); input.focus(); };
+    if (sqlState.result && sqlState.db) showSqlResult(sqlState.result); else runSql(out, true);
+  }
+  async function ensureDb(out) {
+    const key = out.ddl + '\n' + out.seed;
+    if (sqlState.db && sqlState.dbKey === key) return sqlState.db;
+    const SQL = await ERD.loadSqlJs();
+    if (sqlState.db) sqlState.db.close();
+    const db = new SQL.Database();
+    db.run('PRAGMA foreign_keys = OFF;');
+    db.run(out.ddl);
+    db.run(out.seed);
+    db.run('PRAGMA foreign_keys = ON;');
+    sqlState.db = db; sqlState.dbKey = key;
+    return db;
+  }
+  async function runSql(out, setupOnly) {
+    const box = $('#sqlOut');
+    if (!box) return;
+    try {
+      const db = await ensureDb(out);
+      if (setupOnly) { sqlState.result = { msg: `Database ready: ${out.tables.length} table${out.tables.length > 1 ? 's' : ''} created with sample rows. Write a query and press Run.` }; showSqlResult(sqlState.result); return; }
+      const sql = $('#sqlInput').value.trim();
+      if (!sql) return;
+      const t0 = performance.now();
+      const res = db.exec(sql);
+      const changed = db.getRowsModified();
+      sqlState.result = { sets: res, changed, ms: Math.round(performance.now() - t0) };
+    } catch (err) {
+      sqlState.result = { error: String(err && err.message ? err.message : err) };
+    }
+    showSqlResult(sqlState.result);
+  }
+  function showSqlResult(r) {
+    const box = $('#sqlOut');
+    if (!box) return;
+    if (r.error) {
+      const fk = /FOREIGN KEY/i.test(r.error) ? '<p class="small">That is the foreign key doing its job: the row you tried to add or remove would leave a reference pointing at nothing.</p>' : /UNIQUE|PRIMARY KEY/i.test(r.error) ? '<p class="small">That is the primary key doing its job: every row needs a different key value.</p>' : /NOT NULL/i.test(r.error) ? '<p class="small">A primary key column can never be empty.</p>' : '';
+      box.innerHTML = `<div class="sqlerr"><b>Error:</b> ${esc(r.error)}${fk}</div>`;
+      return;
+    }
+    if (r.msg) { box.innerHTML = `<p class="muted small">${esc(r.msg)}</p>`; return; }
+    const sets = (r.sets || []).map((s) => {
+      const rows = s.values.slice(0, 200);
+      return `<div class="sqltbl"><table><thead><tr>${s.columns.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((v) => `<tr>${v.map((x) => `<td class="${x === null ? 'nul' : ''}">${x === null ? 'NULL' : esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="muted small">${s.values.length} row${s.values.length === 1 ? '' : 's'}${s.values.length > 200 ? ' (first 200 shown)' : ''} · ${r.ms} ms</p>`;
+    });
+    box.innerHTML = sets.length ? sets.join('') : `<p class="muted small">Statement ran. ${r.changed ? `${r.changed} row${r.changed === 1 ? '' : 's'} changed.` : 'No rows returned.'}</p>`;
+  }
+  $('#sqlSubtabs').addEventListener('click', (e) => { const b = e.target.closest('[data-ssub]'); if (b) { sqlState.sub = b.dataset.ssub; renderSql(); } });
+  $('#sqlBody').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-seg="sqlsrc"] button');
+    if (b && !b.disabled) { sqlState.src = b.dataset.v; sqlState.result = null; renderSql(); }
+  });
+
   /* ---------------- help ---------------- */
   function showHelp() {
     modal(`<h2>How to play ERD Quest</h2>
       <ol class="steps">
         <li><b>Read the scenario</b> (right panel). Nouns → entities, facts → attributes, verbs → relationships.</li>
         <li><b>Drag shapes</b> from the palette. Link them with the <span class="plus">+</span> handle. Click any shape or line to set its properties.</li>
+        <li><b>Double-click</b> a shape to rename it. <b>Right-click</b> shapes (or Ctrl+click) to select several, or <b>right-drag</b> on empty canvas to box-select. Then drag to move them together, or press Delete.</li>
         <li><b>Watch the live feedback.</b> Green ✓ means correct, red ! means something's wrong. Click a message to jump to the shape.</li>
         <li><b>Stuck?</b> Press <b>Hint</b>. Fewer hints = more stars.</li>
         <li><b>Stage 2:</b> write the <b>relational notation</b> and get checked instantly, or view the notation generated from your ERD.</li>

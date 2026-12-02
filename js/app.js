@@ -75,7 +75,9 @@
     $('#homeStars').textContent = `${total} / ${ERD.LEVELS.length * 3} ★`;
     ERD.Norm.renderHome($('#normGrid'));
     ERD.RA.renderHome($('#raGrid'));
+    ERD.Semi.renderHome($('#semiGrid'));
   }
+  $('#semiGrid').addEventListener('click', (e) => { const c = e.target.closest('[data-semi]'); if (c) ERD.Semi.open(c.dataset.semi); });
   $('#raGrid').addEventListener('click', (e) => { const c = e.target.closest('[data-ra]'); if (c) ERD.RA.open(c.dataset.ra); });
   $('#levelGrid').addEventListener('click', (e) => { const c = e.target.closest('[data-level]'); if (c) openLevel(c.dataset.level); });
   $('#normGrid').addEventListener('click', (e) => { const c = e.target.closest('[data-norm]'); if (c) ERD.Norm.open(c.dataset.norm); });
@@ -85,6 +87,7 @@
     $('#game').classList.toggle('hidden', name !== 'game');
     $('#norm').classList.toggle('hidden', name !== 'norm');
     $('#ra').classList.toggle('hidden', name !== 'ra');
+    $('#semi').classList.toggle('hidden', name !== 'semi');
     document.body.dataset.screen = name;
     if (name === 'home') { S.levelId = null; renderHome(); }
   }
@@ -777,6 +780,7 @@
   const shared = { store, save, toast, modal, closeModal, confirmBox, showScreen };
   ERD.Norm.init(shared);
   ERD.RA.init(shared);
+  ERD.Semi.init(shared);
   renderHome();
   showScreen('home');
   if (!store.seenHelp) { store.seenHelp = true; save(); }

@@ -6,7 +6,7 @@
   <title>ERD Quest</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=7">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,3 29,16 16,29 3,16' fill='%23f2b705' stroke='%23163a5f' stroke-width='3'/%3E%3C/svg%3E">
 </head>
 <body data-screen="home">
@@ -43,7 +43,12 @@
     <section id="normGrid" class="levelgrid"></section>
     <h2 class="sectiontitle">Part 3: Relational Algebra <span class="muted small">σ π ⋈ ∪ ∩ − × ÷: write the query, see the result</span> <span id="raStars" class="normstars"></span></h2>
     <section id="raGrid" class="levelgrid"></section>
+    <h2 class="sectiontitle">Part 4: JSON &amp; XML <span class="muted small">beyond tables: write it, query it, choose the right model</span> <span id="semiStars" class="normstars"></span></h2>
+    <section id="semiGrid" class="levelgrid"></section>
   </main>
+
+  <!-- ================= JSON & XML ================= -->
+  <main id="semi" class="screen hidden"><div id="semiBody" class="normwrap"></div></main>
 
   <!-- ================= RELATIONAL ALGEBRA ================= -->
   <main id="ra" class="screen hidden"><div id="raBody" class="normwrap"></div></main>
@@ -122,17 +127,20 @@
   <div id="toasts" class="toasts" aria-live="polite"></div>
   <div id="modal" class="modal hidden"></div>
 
-  <script src="js/model.js?v=5"></script>
-  <script src="js/levels.js?v=5"></script>
-  <script src="js/sqlgen.js?v=5"></script>
-  <script src="js/normalize.js?v=5"></script>
-  <script src="js/normlevels.js?v=5"></script>
-  <script src="js/normui.js?v=5"></script>
-  <script src="js/ra.js?v=5"></script>
-  <script src="js/ralevels.js?v=5"></script>
-  <script src="js/raui.js?v=5"></script>
-  <script src="js/checker.js?v=5"></script>
-  <script src="js/editor.js?v=5"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/model.js?v=7"></script>
+  <script src="js/levels.js?v=7"></script>
+  <script src="js/sqlgen.js?v=7"></script>
+  <script src="js/normalize.js?v=7"></script>
+  <script src="js/normlevels.js?v=7"></script>
+  <script src="js/normui.js?v=7"></script>
+  <script src="js/ra.js?v=7"></script>
+  <script src="js/ralevels.js?v=7"></script>
+  <script src="js/raui.js?v=7"></script>
+  <script src="js/semi.js?v=7"></script>
+  <script src="js/semilevels.js?v=7"></script>
+  <script src="js/semiui.js?v=7"></script>
+  <script src="js/checker.js?v=7"></script>
+  <script src="js/editor.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>

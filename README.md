@@ -49,6 +49,18 @@ second dataset, so a query that only works by luck is flagged. Any expression th
 Syntax: `σ[cond](E)`, `π[a, b](E)`, `ρ[old->new](E)`, `E ⋈ F`, `E ⋈[cond] F`, `E × F`, `E ∪ F`, `E ∩ F`, `E − F`, `E ÷ F`.
 Add a level in `js/ralevels.js` (just a question and a model `answer`). The engine is in `js/ra.js`.
 
+## JSON & XML levels (Part 4 on the home screen)
+Eight levels on semi-structured data:
+- **Fix** a broken JSON file and a broken XML file (friendly hints on quotes, commas, tag names, attributes). The fixed
+  document must still hold the original information.
+- **Write** a JSON record, the same record as XML, and a JSON array that embeds one-to-many rows from two tables.
+  Checked structurally (key order and array order don't matter, numbers vs text do), with a list of what's different
+  and a live tree view of what the computer parsed.
+- **Query** a JSON document with JSONPath (`$.products[?(@.price<10)].name`) and an XML document with XPath
+  (`//book[@genre='scifi']/title`, the browser's real XPath engine). Each query shows what it selected.
+- **Choose** the best data model (relational, document, XML, key-value, graph, column store) for six scenarios.
+Levels live in `js/semilevels.js`, the helpers in `js/semi.js`.
+
 ## Aggregation
 Drag the **Aggregate** tool onto a relationship diamond (or select a diamond and click *Wrap in aggregate*).
 A dashed box wraps the relationship and its entities; link an outer relationship to the box.

@@ -2,8 +2,10 @@
 
 An interactive game for practising Entity-Relationship Diagrams (CMP2018 Database Design).
 
+**▶ Play it online: https://wrightjayn.github.io/erd-quest/**
+
 ## Run it
-Double-click `index.html`. It runs in any modern browser with no install or internet needed (internet is only used for the font).
+Play online at the link above, or download this repo and double-click `index.html`. It runs in any modern browser with no install or internet needed (internet is only used for the font).
 
 ## How it plays
 1. Pick a level. Each one has a scenario written like a past-paper question.

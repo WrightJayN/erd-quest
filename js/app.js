@@ -77,7 +77,9 @@
     ERD.RA.renderHome($('#raGrid'));
     ERD.Semi.renderHome($('#semiGrid'));
     ERD.DBT.renderHome($('#dbtGrid'));
+    ERD.EXAM.renderHome($('#examGrid'));
   }
+  $('#examGrid').addEventListener('click', (e) => { if (e.target.closest('[data-exam]')) ERD.EXAM.open(); });
   $('#dbtGrid').addEventListener('click', (e) => { const c = e.target.closest('[data-dbt]'); if (c) ERD.DBT.open(c.dataset.dbt); });
   $('#semiGrid').addEventListener('click', (e) => { const c = e.target.closest('[data-semi]'); if (c) ERD.Semi.open(c.dataset.semi); });
   $('#raGrid').addEventListener('click', (e) => { const c = e.target.closest('[data-ra]'); if (c) ERD.RA.open(c.dataset.ra); });
@@ -91,6 +93,7 @@
     $('#ra').classList.toggle('hidden', name !== 'ra');
     $('#semi').classList.toggle('hidden', name !== 'semi');
     $('#dbt').classList.toggle('hidden', name !== 'dbt');
+    $('#exam').classList.toggle('hidden', name !== 'exam');
     document.body.dataset.screen = name;
     if (name === 'home') { S.levelId = null; renderHome(); }
   }
@@ -785,6 +788,7 @@
   ERD.RA.init(shared);
   ERD.Semi.init(shared);
   ERD.DBT.init(shared);
+  ERD.EXAM.init(shared);
   renderHome();
   showScreen('home');
   if (!store.seenHelp) { store.seenHelp = true; save(); }

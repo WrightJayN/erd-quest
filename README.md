@@ -71,6 +71,15 @@ Eight levels comparing relational, document, key-value, graph, column and XML sy
 - **Key-value store:** a Redis-style command line (SET, GET, INCR, HSET, RPUSH, SADD, EX…) with six tasks.
 Levels are in `js/dbtlevels.js`, the small engines (key-value store, block counting, graph hops) in `js/dbtengine.js`.
 
+## Final Exam Challenge
+A mixed paper of 19 questions marked out of 100 across five sections: ERDs & relational notation, normalization,
+relational algebra, JSON & XML, and database systems & SQL. Each attempt draws a different paper (seeded) from larger
+question banks with shuffled options. Candidate-key and normal-form questions are generated from the normalization
+engine. Typed answers (algebra, JSON, JSONPath, XPath) are marked by running them (algebra on two datasets; right on
+the visible data only earns half marks). 45-minute timed mode (auto-submits at zero) or untimed practice mode; progress
+is saved so you can leave and resume. The result screen shows a grade, a per-section breakdown and a full review with
+model answers. Banks are in `js/examdata.js`.
+
 ## Aggregation
 Drag the **Aggregate** tool onto a relationship diamond (or select a diamond and click *Wrap in aggregate*).
 A dashed box wraps the relationship and its entities; link an outer relationship to the box.

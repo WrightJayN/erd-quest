@@ -61,6 +61,16 @@ Eight levels on semi-structured data:
 - **Choose** the best data model (relational, document, XML, key-value, graph, column store) for six scenarios.
 Levels live in `js/semilevels.js`, the helpers in `js/semi.js`.
 
+## Types of database systems (Part 5 on the home screen)
+Eight levels comparing relational, document, key-value, graph, column and XML systems:
+- **Recognise the model** and **match the query language** (SQL, MongoDB, Redis, Cypher, XPath) from snippets.
+- **ACID or BASE?** and **the CAP trade-off**: sort statements and choose consistency or availability per scenario.
+- **Row or column store?** Pick the layout that reads fewer disk blocks, with a block-by-block picture.
+- **Shard it:** choose a shard key and see how 12 orders spread over 3 nodes (hot spots, scatter-gather).
+- **Friends of friends:** click nodes on a graph to follow hops.
+- **Key-value store:** a Redis-style command line (SET, GET, INCR, HSET, RPUSH, SADD, EX…) with six tasks.
+Levels are in `js/dbtlevels.js`, the small engines (key-value store, block counting, graph hops) in `js/dbtengine.js`.
+
 ## Aggregation
 Drag the **Aggregate** tool onto a relationship diamond (or select a diamond and click *Wrap in aggregate*).
 A dashed box wraps the relationship and its entities; link an outer relationship to the box.

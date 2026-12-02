@@ -76,7 +76,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
 /* ---------- top bar ---------- */
 .topbar { height: 56px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 8px; border: none; background: none; cursor: pointer; font-weight: 800; font-size: 18px; color: var(--navy); padding: 4px; }
-body[data-screen="home"] .gameonly, body[data-screen="norm"] .gameonly, body[data-screen="ra"] .gameonly, body[data-screen="semi"] .gameonly { display: none !important; }
+body[data-screen="home"] .gameonly, body[data-screen="norm"] .gameonly, body[data-screen="ra"] .gameonly, body[data-screen="semi"] .gameonly, body[data-screen="dbt"] .gameonly { display: none !important; }
 .levelinfo { display: flex; align-items: center; gap: 8px; font-weight: 800; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pill { background: var(--gold-soft); color: var(--ink); border: 1px solid var(--gold); border-radius: 99px; padding: 1px 9px; font-size: 12px; font-weight: 800; }
 .progress { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 120px; max-width: 360px; }
@@ -492,3 +492,40 @@ input.rename { position: absolute; z-index: 5; height: 34px; border: 2px solid v
 .mini2 table { border-collapse: collapse; font-size: 12.5px; }
 .mini2 th, .mini2 td { border: 1px solid var(--line); padding: 2px 8px; }
 .mini2 th { background: var(--gold-soft); }
+
+/* ---- types of database systems ---- */
+#dbt { overflow: auto; padding: 18px clamp(12px, 3vw, 36px) 48px; }
+.lvcard.dbt .lvnum { background: #e0662b; color: #fff; }
+.dbsnip { margin: 6px 0 10px; white-space: pre; }
+.laygrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0 6px; }
+@media (max-width: 700px) { .laygrid { grid-template-columns: 1fr; } }
+.blkrow { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.blk { display: inline-flex; gap: 2px; padding: 3px; border: 2px solid var(--line); border-radius: 6px; background: var(--panel); }
+.blk.hit { border-color: var(--navy); background: var(--info-soft); }
+.blk i { width: 9px; height: 14px; border-radius: 2px; background: var(--line); }
+.blk i.need { background: #e0662b; }
+.legend { display: inline-block; width: 10px; height: 12px; border-radius: 2px; background: #e0662b; vertical-align: middle; }
+.legendblk { width: 16px; height: 14px; vertical-align: middle; padding: 0; }
+.shards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; }
+.shardnode { border: 2px solid var(--line); border-radius: 10px; padding: 8px; background: var(--bg); min-height: 90px; }
+.shardnode.hot { border-color: var(--bad); background: var(--bad-soft); }
+.shardhead { font-size: 12.5px; margin-bottom: 6px; }
+.shardchips { display: flex; flex-wrap: wrap; gap: 4px; }
+.ochip { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: 12px; font-weight: 800; }
+.ochip small { color: var(--muted); font-weight: 700; margin-left: 4px; }
+.gsvg { width: 100%; max-height: 260px; margin: 6px 0; }
+.gedge { stroke: var(--muted); stroke-width: 2.5; }
+.gnode { cursor: pointer; }
+.gnode circle { fill: var(--panel); stroke: var(--navy); stroke-width: 2.5; }
+.gnode text { text-anchor: middle; font-size: 14px; font-weight: 800; fill: var(--ink); pointer-events: none; }
+.gnode.me circle { fill: var(--gold-soft); stroke: var(--gold); }
+.gnode.sel circle { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 4; }
+.gnode:hover circle { stroke: var(--gold); }
+.gnode .gjazz { fill: #8a5cf6; font-size: 20px; }
+.kvterm { background: #0f2236; color: #e6eef7; border-radius: 10px; padding: 10px 12px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; max-height: 260px; min-height: 90px; overflow: auto; margin: 8px 0; white-space: pre-wrap; }
+.kvcmd { color: #f2b705; margin-top: 4px; }
+.kvres.err { color: #ff8a98; }
+.kvline { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.kvline span { font-family: ui-monospace, Consolas, monospace; font-weight: 800; }
+.kvline input { flex: 1; font-family: ui-monospace, Consolas, monospace; font-size: 14px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--panel); }
+.kvline input:focus { outline: none; border-color: var(--gold); }

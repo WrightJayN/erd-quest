@@ -30,6 +30,17 @@ double rectangle = weak entity, double diamond = identifying relationship, dashe
 12. JamBeat Records: July/August 2026 exam
 ∞ Sandbox: model any scenario, structure checks plus auto relational notation
 
+## Normalization levels (Part 2 on the home screen)
+Each level gives one un-normalized table, sample rows and its functional dependencies, then three steps:
+1. **Find a candidate key** by picking attributes (the game shows their closure live).
+2. **Name the highest normal form** (1NF–BCNF) and get a plain-English reason if you are off.
+3. **Decompose** into tables. Checked for: every attribute placed, each table in the target form, no duplicate tables,
+   lossless join (chase test) and dependency preservation (3NF levels).
+
+Levels: Enrolment Mix-up, Employees & Departments, Clinic Appointments, Order Lines, Project Staffing,
+Tutor Matching (3NF vs BCNF, shows a lost dependency). To add one, add an object to `js/normlevels.js`
+(`attrs`, `rows`, `fds` as `'A, B -> C'`, `target`, `answer`). The engine is in `js/normalize.js`.
+
 ## Aggregation
 Drag the **Aggregate** tool onto a relationship diamond (or select a diamond and click *Wrap in aggregate*).
 A dashed box wraps the relationship and its entities; link an outer relationship to the box.

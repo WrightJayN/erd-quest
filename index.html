@@ -6,7 +6,7 @@
   <title>ERD Quest</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,3 29,16 16,29 3,16' fill='%23f2b705' stroke='%23163a5f' stroke-width='3'/%3E%3C/svg%3E">
 </head>
 <body data-screen="home">
@@ -37,8 +37,14 @@
       </div>
       <div class="herostat"><div id="homeStars">0 ★</div><div class="muted small">stars earned</div><button class="btn ghost sm" onclick="document.getElementById('helpBtn').click()">How to play</button></div>
     </section>
+    <h2 class="sectiontitle">Part 1: ERDs <span class="muted small">draw it, then write the relations</span></h2>
     <section id="levelGrid" class="levelgrid"></section>
+    <h2 class="sectiontitle">Part 2: Normalization <span class="muted small">find the key, name the form, split the table</span> <span id="normStars" class="normstars"></span></h2>
+    <section id="normGrid" class="levelgrid"></section>
   </main>
+
+  <!-- ================= NORMALIZATION ================= -->
+  <main id="norm" class="screen hidden"><div id="normBody" class="normwrap"></div></main>
 
   <!-- ================= GAME ================= -->
   <main id="game" class="screen hidden">
@@ -111,11 +117,14 @@
   <div id="toasts" class="toasts" aria-live="polite"></div>
   <div id="modal" class="modal hidden"></div>
 
-  <script src="js/model.js?v=3"></script>
-  <script src="js/levels.js?v=3"></script>
-  <script src="js/sqlgen.js?v=3"></script>
-  <script src="js/checker.js?v=3"></script>
-  <script src="js/editor.js?v=3"></script>
-  <script src="js/app.js?v=3"></script>
+  <script src="js/model.js?v=4"></script>
+  <script src="js/levels.js?v=4"></script>
+  <script src="js/sqlgen.js?v=4"></script>
+  <script src="js/normalize.js?v=4"></script>
+  <script src="js/normlevels.js?v=4"></script>
+  <script src="js/normui.js?v=4"></script>
+  <script src="js/checker.js?v=4"></script>
+  <script src="js/editor.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>

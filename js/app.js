@@ -73,12 +73,15 @@
     $('#levelGrid').innerHTML = cards + `<button class="lvcard sandbox" data-level="sandbox"><div class="lvnum">∞</div><div class="lvbody"><h3>Free Build Sandbox</h3><div class="chips"><span class="chip">Your own scenario</span><span class="chip">Auto relational notation</span></div><div class="lvfoot"><span class="muted">No marking, just structure checks</span></div></div></button>`;
     const total = ERD.LEVELS.reduce((s, L) => s + ((store.levels[L.id] || {}).stars || 0), 0);
     $('#homeStars').textContent = `${total} / ${ERD.LEVELS.length * 3} ★`;
+    ERD.Norm.renderHome($('#normGrid'));
   }
   $('#levelGrid').addEventListener('click', (e) => { const c = e.target.closest('[data-level]'); if (c) openLevel(c.dataset.level); });
+  $('#normGrid').addEventListener('click', (e) => { const c = e.target.closest('[data-norm]'); if (c) ERD.Norm.open(c.dataset.norm); });
 
   function showScreen(name) {
     $('#home').classList.toggle('hidden', name !== 'home');
     $('#game').classList.toggle('hidden', name !== 'game');
+    $('#norm').classList.toggle('hidden', name !== 'norm');
     document.body.dataset.screen = name;
     if (name === 'home') { S.levelId = null; renderHome(); }
   }
@@ -768,6 +771,7 @@
     <div class="lg"><svg viewBox="0 0 90 40"><rect x="4" y="5" width="82" height="31" rx="6" class="agg"/><polygon points="45,12 60,21 45,30 30,21" class="s"/></svg><span>Aggregate (relationship treated as an entity)</span></div>`;
 
   /* ---------------- boot ---------------- */
+  ERD.Norm.init({ store, save, toast, modal, closeModal, confirmBox, showScreen });
   renderHome();
   showScreen('home');
   if (!store.seenHelp) { store.seenHelp = true; save(); }

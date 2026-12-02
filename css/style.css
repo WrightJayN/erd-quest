@@ -76,7 +76,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
 /* ---------- top bar ---------- */
 .topbar { height: 56px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 8px; border: none; background: none; cursor: pointer; font-weight: 800; font-size: 18px; color: var(--navy); padding: 4px; }
-body[data-screen="home"] .gameonly { display: none !important; }
+body[data-screen="home"] .gameonly, body[data-screen="norm"] .gameonly { display: none !important; }
 .levelinfo { display: flex; align-items: center; gap: 8px; font-weight: 800; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pill { background: var(--gold-soft); color: var(--ink); border: 1px solid var(--gold); border-radius: 99px; padding: 1px 9px; font-size: 12px; font-weight: 800; }
 .progress { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 120px; max-width: 360px; }
@@ -383,3 +383,57 @@ input.rename { position: absolute; z-index: 5; height: 34px; border: 2px solid v
 .selbar button { border: 1px solid var(--line); background: var(--panel); border-radius: 99px; padding: 3px 12px; font-weight: 700; cursor: pointer; font-size: 12.5px; }
 .selbar button.danger { color: var(--bad); border-color: var(--bad-soft); }
 .selbar button.danger:hover { background: var(--bad-soft); border-color: var(--bad); }
+
+/* ---- normalization ---- */
+.sectiontitle { max-width: 1180px; margin: 28px auto 12px; font-size: 20px; }
+.sectiontitle .small { font-weight: 600; margin-left: 8px; }
+.normstars { float: right; font-size: 14px; font-weight: 800; color: var(--muted); }
+.lvcard.norm .lvnum { background: var(--navy); color: var(--panel); }
+#norm { overflow: auto; padding: 18px clamp(12px, 3vw, 36px) 48px; }
+.normwrap { max-width: 1240px; margin: 0 auto; }
+.normhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.normhead h2 { margin: 0; font-size: 20px; }
+.normhead .spacer { flex: 1; }
+.normgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 16px; align-items: start; }
+@media (max-width: 1000px) { .normgrid { grid-template-columns: 1fr; } }
+.normcol { display: flex; flex-direction: column; gap: 14px; }
+.normcol .card h3 { margin: 0 0 8px; }
+.normcol h4 { margin: 14px 0 6px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.normtbl { overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.normtbl table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.normtbl th, .normtbl td { padding: 5px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.normtbl th { background: var(--gold-soft); }
+.fdlist { margin: 0; padding-left: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.fdlist li { background: var(--info-soft); border: 1px solid var(--info); border-radius: 8px; padding: 2px 10px; font-weight: 700; font-size: 13px; }
+.anomaly { margin-top: 12px; background: var(--warn-soft); border: 1px solid var(--warn); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+.step { position: relative; }
+.step h3 { display: flex; align-items: center; gap: 8px; }
+.stepn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--gold); color: #15253a; font-size: 13px; font-weight: 800; }
+.step.done .stepn { background: var(--ok); color: #fff; }
+.step.locked { opacity: .45; pointer-events: none; }
+.achips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.achip { border: 1.5px solid var(--line); background: var(--panel); border-radius: 99px; padding: 4px 12px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.achip:hover { border-color: var(--navy); }
+.achip.on { background: var(--navy); color: var(--panel); border-color: var(--navy); }
+.closure { margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+.mini { display: inline-block; background: var(--ok-soft); border: 1px solid var(--ok); border-radius: 6px; padding: 0 7px; margin: 0 3px 3px 0; font-size: 12.5px; font-weight: 700; }
+.okc { color: var(--ok); } .badc { color: var(--bad); } .warnc { color: var(--warn); }
+.nfbtns { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.nfbtn.right { background: var(--ok-soft); border-color: var(--ok); }
+.stepmsg { border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-top: 6px; }
+.stepmsg.bad { background: var(--bad-soft); border: 1px solid var(--bad); }
+.stepmsg.ok { background: var(--ok-soft); border: 1px solid var(--ok); }
+.stepres { margin-top: 10px; background: var(--ok-soft); border: 1px solid var(--ok); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+.hintbox { margin-top: 10px; background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+.parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 8px; }
+.partcard { border: 1.5px solid var(--line); border-radius: 10px; padding: 10px; background: var(--bg); }
+.partcard.ok { border-color: var(--ok); } .partcard.bad { border-color: var(--bad); }
+.parthead { display: flex; align-items: center; gap: 6px; }
+.partname { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 7px; padding: 4px 8px; font-weight: 700; background: var(--panel); }
+.nfbadge { font-size: 11.5px; font-weight: 800; border-radius: 99px; padding: 1px 8px; border: 1px solid var(--line); color: var(--muted); }
+.nfbadge.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.nfbadge.bad { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.cplist { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 4px; }
+.cplist li { font-size: 13px; font-weight: 600; color: var(--muted); }
+.cplist li.done { color: var(--ok); }
+.cplist li > span { display: inline-block; width: 18px; }

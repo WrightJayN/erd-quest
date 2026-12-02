@@ -74,7 +74,9 @@
     const total = ERD.LEVELS.reduce((s, L) => s + ((store.levels[L.id] || {}).stars || 0), 0);
     $('#homeStars').textContent = `${total} / ${ERD.LEVELS.length * 3} ★`;
     ERD.Norm.renderHome($('#normGrid'));
+    ERD.RA.renderHome($('#raGrid'));
   }
+  $('#raGrid').addEventListener('click', (e) => { const c = e.target.closest('[data-ra]'); if (c) ERD.RA.open(c.dataset.ra); });
   $('#levelGrid').addEventListener('click', (e) => { const c = e.target.closest('[data-level]'); if (c) openLevel(c.dataset.level); });
   $('#normGrid').addEventListener('click', (e) => { const c = e.target.closest('[data-norm]'); if (c) ERD.Norm.open(c.dataset.norm); });
 
@@ -82,6 +84,7 @@
     $('#home').classList.toggle('hidden', name !== 'home');
     $('#game').classList.toggle('hidden', name !== 'game');
     $('#norm').classList.toggle('hidden', name !== 'norm');
+    $('#ra').classList.toggle('hidden', name !== 'ra');
     document.body.dataset.screen = name;
     if (name === 'home') { S.levelId = null; renderHome(); }
   }
@@ -771,7 +774,9 @@
     <div class="lg"><svg viewBox="0 0 90 40"><rect x="4" y="5" width="82" height="31" rx="6" class="agg"/><polygon points="45,12 60,21 45,30 30,21" class="s"/></svg><span>Aggregate (relationship treated as an entity)</span></div>`;
 
   /* ---------------- boot ---------------- */
-  ERD.Norm.init({ store, save, toast, modal, closeModal, confirmBox, showScreen });
+  const shared = { store, save, toast, modal, closeModal, confirmBox, showScreen };
+  ERD.Norm.init(shared);
+  ERD.RA.init(shared);
   renderHome();
   showScreen('home');
   if (!store.seenHelp) { store.seenHelp = true; save(); }

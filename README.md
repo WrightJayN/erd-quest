@@ -41,6 +41,14 @@ Levels: Enrolment Mix-up, Employees & Departments, Clinic Appointments, Order Li
 Tutor Matching (3NF vs BCNF, shows a lost dependency). To add one, add an object to `js/normlevels.js`
 (`attrs`, `rows`, `fds` as `'A, B -> C'`, `target`, `answer`). The engine is in `js/normalize.js`.
 
+## Relational algebra levels (Part 3 on the home screen)
+Ten levels on a small university database (Student, Course, Enrol, Lecturer, Teaches): σ, π, ⋈, −, ∩, ρ with ×, and ÷.
+Type an expression (symbol buttons or ASCII like `sigma`, `pi`, `join`) and see your result next to the expected one,
+every step of the calculation, and the equivalent SQL. Answers are checked on the visible data **and** on a hidden
+second dataset, so a query that only works by luck is flagged. Any expression that gives the right result passes.
+Syntax: `σ[cond](E)`, `π[a, b](E)`, `ρ[old->new](E)`, `E ⋈ F`, `E ⋈[cond] F`, `E × F`, `E ∪ F`, `E ∩ F`, `E − F`, `E ÷ F`.
+Add a level in `js/ralevels.js` (just a question and a model `answer`). The engine is in `js/ra.js`.
+
 ## Aggregation
 Drag the **Aggregate** tool onto a relationship diamond (or select a diamond and click *Wrap in aggregate*).
 A dashed box wraps the relationship and its entities; link an outer relationship to the box.

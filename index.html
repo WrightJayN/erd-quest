@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ERD Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,3 29,16 16,29 3,16' fill='%23f2b705' stroke='%23163a5f' stroke-width='3'/%3E%3C/svg%3E">
+</head>
+<body data-screen="home">
+  <header class="topbar">
+    <button id="homeBtn" class="brand" title="Back to levels">
+      <svg viewBox="0 0 32 32" width="26" height="26"><polygon points="16,3 29,16 16,29 3,16" fill="#f2b705" stroke="currentColor" stroke-width="2.5"/></svg>
+      <span>ERD Quest</span>
+    </button>
+    <div class="gameonly levelinfo"><span id="levelNum" class="pill"></span><span id="levelTitle"></span></div>
+    <div class="gameonly progress"><div class="bar"><i id="progBar"></i></div><span id="progText"></span></div>
+    <div class="gameonly actions">
+      <button class="btn ghost sm" id="undoBtn" title="Undo (Ctrl Z)">↶</button>
+      <button class="btn ghost sm" id="redoBtn" title="Redo (Ctrl Y)">↷</button>
+      <button class="btn hint sm" id="hintBtn" title="Reveal a hint for the next checkpoint">💡 Hint</button>
+      <button class="btn ghost sm" id="solBtn">Answer</button>
+      <button class="btn ghost sm" id="resetBtn">Reset</button>
+      <button class="btn ghost sm" id="helpBtn" title="How to play and notation">?</button>
+    </div>
+  </header>
+
+  <!-- ================= HOME ================= -->
+  <main id="home" class="screen">
+    <section class="hero">
+      <div>
+        <h1>Learn ERDs by <span class="hl">building</span> them.</h1>
+        <p>Read a scenario, drag entities, attributes and relationships onto the canvas, and get <b>instant feedback</b> as you go. Then turn your diagram into <b>relational notation</b>.</p>
+        <p class="muted small">Notation follows CMP2018 Database Design: arrow = one, double line = total participation.</p>
+      </div>
+      <div class="herostat"><div id="homeStars">0 ★</div><div class="muted small">stars earned</div><button class="btn ghost sm" onclick="document.getElementById('helpBtn').click()">How to play</button></div>
+    </section>
+    <section id="levelGrid" class="levelgrid"></section>
+  </main>
+
+  <!-- ================= GAME ================= -->
+  <main id="game" class="screen hidden">
+    <aside id="palette" class="palette">
+      <h4>Entities</h4>
+      <div class="pal-item" data-pal="entity"><svg viewBox="0 0 70 34"><rect x="3" y="5" width="64" height="24" class="s"/></svg><span>Entity</span></div>
+      <div class="pal-item" data-pal="weak"><svg viewBox="0 0 70 34"><rect x="3" y="5" width="64" height="24" class="s"/><rect x="7" y="9" width="56" height="16" class="s"/></svg><span>Weak entity</span></div>
+      <h4>Attributes</h4>
+      <div class="pal-item" data-pal="attribute"><svg viewBox="0 0 70 34"><ellipse cx="35" cy="17" rx="31" ry="13" class="s"/></svg><span>Attribute</span></div>
+      <div class="pal-item" data-pal="key"><svg viewBox="0 0 70 34"><ellipse cx="35" cy="17" rx="31" ry="13" class="s"/><line x1="24" x2="46" y1="21" y2="21" class="u"/></svg><span>Key attribute</span></div>
+      <div class="pal-item" data-pal="multi"><svg viewBox="0 0 70 34"><ellipse cx="35" cy="17" rx="31" ry="13" class="s"/><ellipse cx="35" cy="17" rx="26" ry="8.5" class="s"/></svg><span>Multivalued</span></div>
+      <div class="pal-item" data-pal="derived"><svg viewBox="0 0 70 34"><ellipse cx="35" cy="17" rx="31" ry="13" class="s d"/></svg><span>Derived</span></div>
+      <h4>Relationships</h4>
+      <div class="pal-item" data-pal="relationship"><svg viewBox="0 0 70 34"><polygon points="35,2 67,17 35,32 3,17" class="s"/></svg><span>Relationship</span></div>
+      <div class="pal-item" data-pal="identifying"><svg viewBox="0 0 70 34"><polygon points="35,2 67,17 35,32 3,17" class="s"/><polygon points="35,8 54,17 35,26 16,17" class="s"/></svg><span>Identifying</span></div>
+      <div class="pal-item" data-pal="aggregate" title="Drag onto a relationship diamond to wrap it"><svg viewBox="0 0 70 34"><rect x="2" y="2" width="66" height="30" rx="6" class="s"/><polygon points="35,9 48,17 35,25 22,17" class="s2"/></svg><span>Aggregate</span></div>
+      <div class="pal-item" data-pal="isa"><svg viewBox="0 0 70 34"><polygon points="35,3 54,31 16,31" class="s"/></svg><span>ISA (specialise)</span></div>
+      <div class="paltoggles">
+        <label class="check"><input type="checkbox" id="markToggle" checked> Live ✓ / ! marks</label>
+        <label class="check"><input type="checkbox" id="cardToggle"> Show 1 / M labels</label>
+      </div>
+    </aside>
+
+    <section class="stage">
+      <nav class="tabs">
+        <button data-tab="erd" class="active"><b>1</b> Build the ERD</button>
+        <button data-tab="rel"><b>2</b> Relational notation</button>
+      </nav>
+      <div id="erdPane" class="pane">
+        <div id="canvasWrap" class="canvaswrap">
+          <svg id="canvas" aria-label="ERD canvas"></svg>
+          <div id="emptyHint" class="emptyhint">
+            <div class="ghostshapes"><span class="gs rect"></span><span class="gs dia"></span><span class="gs ell"></span></div>
+            <p><b>Drag shapes here from the left</b><br>Start with the entities in the scenario.</p>
+          </div>
+          <div class="zoomctl">
+            <button id="zoomOut" title="Zoom out">−</button><button id="zoomFit" title="Fit diagram">⤢</button><button id="zoomIn" title="Zoom in">+</button>
+          </div>
+        </div>
+      </div>
+      <div id="relPane" class="pane hidden">
+        <div id="relSubtabs" class="subtabs">
+          <button data-sub="build" class="active">✍ Build it yourself</button>
+          <button data-sub="view">👁 View from my ERD</button>
+          <button data-sub="answer" class="hidden">Answer key</button>
+        </div>
+        <div id="relBody" class="relbody"></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <details class="card scenario" open>
+        <summary>Scenario</summary>
+        <div id="prompt" class="prompt"></div>
+        <div id="tip" class="tip"></div>
+      </details>
+      <div id="props" class="card props"></div>
+      <div id="feedback" class="card feedback"></div>
+    </aside>
+  </main>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="modal" class="modal hidden"></div>
+
+  <script src="js/model.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/checker.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

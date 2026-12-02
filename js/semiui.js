@@ -72,6 +72,7 @@
   ERD.Semi.open = function (id) {
     S.level = ERD.SEMI_LEVELS.find((l) => l.id === id);
     S.st = rec(id);
+    if (S.level.kind === 'quiz') ensurePerm(S.level, S.st);
     if (S.level.kind === 'query') { queryCtx(S.level); S.st.qi = Math.min(S.st.qi, S.level.queries.length - 1); }
     api.showScreen('semi');
     render();
@@ -166,13 +167,22 @@
   }
 
   /* ---------------- quiz ---------------- */
+  /** a fresh attempt gets a new random question order and option order; a half-finished one keeps its own */
+  function ensurePerm(L, st) {
+    const fresh = !st.qz.ans.some((a) => a && a.length);
+    if (!st.perm || fresh || st.perm.q.length !== L.questions.length) {
+      st.perm = { q: X.shuffled(L.questions.length), o: L.questions.map(() => X.shuffled(L.options.length)) };
+      api.save();
+    }
+  }
   function renderQuiz() {
     const L = S.level, st = S.st;
-    $('#smQuiz').innerHTML = L.questions.map((q, i) => {
+    $('#smQuiz').innerHTML = st.perm.q.map((i, pos) => {
+      const q = L.questions[i];
       const tried = st.qz.ans[i] || [];
       const solved = tried.includes(q.correct);
-      return `<section class="card quiz ${solved ? 'done' : ''}"><h3><span class="stepn">${i + 1}</span> ${esc(q.q)}</h3>
-        <div class="nfbtns">${L.options.map((o, k) => `<button class="btn nfbtn ${solved && k === q.correct ? 'right' : tried.includes(k) ? 'wrongopt' : ''}" data-act="pickopt" data-q="${i}" data-o="${k}" ${solved || tried.includes(k) ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>
+      return `<section class="card quiz ${solved ? 'done' : ''}"><h3><span class="stepn">${pos + 1}</span> ${esc(q.q)}</h3>
+        <div class="nfbtns">${st.perm.o[i].map((k) => [L.options[k], k]).map(([o, k]) => `<button class="btn nfbtn ${solved && k === q.correct ? 'right' : tried.includes(k) ? 'wrongopt' : ''}" data-act="pickopt" data-q="${i}" data-o="${k}" ${solved || tried.includes(k) ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>
         ${solved ? `<div class="stepres">${esc(q.why)}</div>` : tried.length ? '<div class="stepmsg bad">Not the best fit. Think about the main access pattern and try again.</div>' : ''}</section>`;
     }).join('');
   }

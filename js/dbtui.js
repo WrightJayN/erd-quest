@@ -39,6 +39,7 @@
   ERD.DBT.open = function (id) {
     S.level = ERD.DBT_LEVELS.find((l) => l.id === id);
     S.st = rec(id);
+    if (S.level.kind === 'quiz') ensurePerm(S.level, S.st);
     S.sel = new Set();
     S.kv = { state: D.kvNew(), hist: [] };
     api.showScreen('dbt');
@@ -72,13 +73,22 @@
   }
 
   /* ---------------- quiz ---------------- */
+  /** a fresh attempt gets a new random question order and option order; a half-finished one keeps its own */
+  function ensurePerm(L, st) {
+    const fresh = !st.ans.some((a) => a && a.length);
+    if (!st.perm || fresh || st.perm.q.length !== L.questions.length) {
+      st.perm = { q: ERD.Semi.shuffled(L.questions.length), o: L.questions.map(() => ERD.Semi.shuffled(L.options.length)) };
+      api.save();
+    }
+  }
   function renderQuiz() {
     const L = S.level, st = S.st;
-    return L.questions.map((q, i) => {
+    return st.perm.q.map((i, pos) => {
+      const q = L.questions[i];
       const tried = st.ans[i] || [], solved = tried.includes(q.correct);
-      return `<section class="card quiz ${solved ? 'done' : ''}"><h3><span class="stepn">${i + 1}</span> ${q.q ? esc(q.q) : 'Which one is this?'}</h3>
+      return `<section class="card quiz ${solved ? 'done' : ''}"><h3><span class="stepn">${pos + 1}</span> ${q.q ? esc(q.q) : 'Which one is this?'}</h3>
         ${q.snippet ? `<pre class="sqlcode dbsnip">${esc(q.snippet)}</pre>` : ''}
-        <div class="nfbtns">${L.options.map((o, k) => `<button class="btn nfbtn ${solved && k === q.correct ? 'right' : tried.includes(k) ? 'wrongopt' : ''}" data-act="pickopt" data-q="${i}" data-o="${k}" ${solved || tried.includes(k) ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>
+        <div class="nfbtns">${st.perm.o[i].map((k) => [L.options[k], k]).map(([o, k]) => `<button class="btn nfbtn ${solved && k === q.correct ? 'right' : tried.includes(k) ? 'wrongopt' : ''}" data-act="pickopt" data-q="${i}" data-o="${k}" ${solved || tried.includes(k) ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>
         ${solved ? `<div class="stepres">${esc(q.why)}</div>` : tried.length ? '<div class="stepmsg bad">Not that one. Look at the clues again.</div>' : ''}</section>`;
     }).join('');
   }

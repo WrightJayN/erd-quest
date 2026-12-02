@@ -194,6 +194,13 @@
     }
   };
 
+  /** a random permutation of 0..n-1 (Fisher-Yates) */
+  X.shuffled = function (n) {
+    const a = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  };
+
   /** same multiset of strings? */
   X.sameStrings = (a, b) => a.length === b.length && [...a].sort().join('\u0001') === [...b].sort().join('\u0001');
 

@@ -1,5 +1,5 @@
 /* ERD Quest — semi-structured data helpers: JSON/XML parsing with friendly errors, structural comparison,
-   a small JSONPath evaluator and an XPath wrapper (the browser's own XPath engine). */
+   a shuffle helper and tree views. */
 (function () {
   const ERD = (window.ERD = window.ERD || {});
   const X = (ERD.Semi = ERD.Semi || {});
@@ -100,100 +100,6 @@
     return out;
   };
 
-  /* ---------------- JSONPath (a practical subset) ---------------- */
-  const children = (n) => (Array.isArray(n) ? n : n && typeof n === 'object' ? Object.values(n) : []);
-  const descend = (n) => { const out = [n]; children(n).forEach((c) => out.push(...descend(c))); return out; };
-  const lit = (s) => {
-    s = s.trim();
-    if (/^-?\d+(\.\d+)?$/.test(s)) return Number(s);
-    if (/^'.*'$|^".*"$/.test(s)) return s.slice(1, -1);
-    if (s === 'true') return true; if (s === 'false') return false; if (s === 'null') return null;
-    throw new Error(`I can't read the value “${s}”. Text values need quotes, e.g. 'CS'.`);
-  };
-  const splitTop = (s, sep) => {
-    const out = []; let cur = '', q = null;
-    for (let i = 0; i < s.length; i++) {
-      const c = s[i];
-      if (q) { if (c === q) q = null; cur += c; continue; }
-      if (c === '\'' || c === '"') { q = c; cur += c; continue; }
-      if (s.startsWith(sep, i)) { out.push(cur); cur = ''; i += sep.length - 1; continue; }
-      cur += c;
-    }
-    out.push(cur); return out;
-  };
-  const filterTest = (expr, item) => splitTop(expr, '||').some((orPart) => splitTop(orPart, '&&').every((cmp) => {
-    const m = cmp.trim().match(/^@((?:\.[\w$]+|\['[^']+'\])*)\s*(?:(==|=|!=|<=|>=|<|>)\s*(.+))?$/);
-    if (!m) throw new Error(`I can't read the filter “${cmp.trim()}”. Try something like ?(@.price < 10).`);
-    let v = item;
-    (m[1].match(/\.[\w$]+|\['[^']+'\]/g) || []).forEach((k) => { const key = k[0] === '.' ? k.slice(1) : k.slice(2, -2); v = v !== null && typeof v === 'object' ? v[key] : undefined; });
-    if (!m[2]) return v !== undefined && v !== null && v !== false;
-    const r = lit(m[3]);
-    if (v === undefined || typeof v !== typeof r) return false;
-    switch (m[2]) { case '=': case '==': return v === r; case '!=': return v !== r; case '<': return v < r; case '>': return v > r; case '<=': return v <= r; default: return v >= r; }
-  }));
-
-  X.jsonPath = function (expr, root) {
-    try {
-      const s = expr.trim();
-      if (!s) throw new Error('Type a path. It starts with $ (the whole document).');
-      if (s[0] !== '$') throw new Error('A JSONPath starts with $, which stands for the whole document. Example: $.name');
-      let nodes = [root], i = 1;
-      const ident = () => { const m = s.slice(i).match(/^[\w$-]+/); if (!m) throw new Error(`Expected a key name after “${s[i - 1]}” at position ${i}.`); i += m[0].length; return m[0]; };
-      while (i < s.length) {
-        if (s.startsWith('..', i)) {
-          i += 2;
-          if (s[i] === '*') { i++; nodes = nodes.flatMap((n) => descend(n).flatMap(children)); }
-          else { const k = ident(); nodes = nodes.flatMap((n) => descend(n)).flatMap((n) => (n && typeof n === 'object' && !Array.isArray(n) && k in n ? [n[k]] : [])); }
-        } else if (s[i] === '.') {
-          i++;
-          if (s[i] === '*') { i++; nodes = nodes.flatMap(children); }
-          else { const k = ident(); nodes = nodes.flatMap((n) => (n && typeof n === 'object' && !Array.isArray(n) && k in n ? [n[k]] : [])); }
-        } else if (s[i] === '[') {
-          let depth = 0, j = i, q = null;
-          for (; j < s.length; j++) {
-            const c = s[j];
-            if (q) { if (c === q) q = null; continue; }
-            if (c === '\'' || c === '"') q = c; else if (c === '[' || c === '(') depth++; else if (c === ']' || c === ')') { depth--; if (!depth) break; }
-          }
-          if (j >= s.length) throw new Error('A [ is never closed.');
-          const inner = s.slice(i + 1, j).trim();
-          i = j + 1;
-          if (inner === '*') nodes = nodes.flatMap(children);
-          else if (/^-?\d+$/.test(inner)) { const k = Number(inner); nodes = nodes.flatMap((n) => { if (!Array.isArray(n)) return []; const v = n[k < 0 ? n.length + k : k]; return v === undefined ? [] : [v]; }); }
-          else if (/^'.*'$|^".*"$/.test(inner)) { const k = inner.slice(1, -1); nodes = nodes.flatMap((n) => (n && typeof n === 'object' && !Array.isArray(n) && k in n ? [n[k]] : [])); }
-          else if (inner.startsWith('?(') && inner.endsWith(')')) { const f = inner.slice(2, -1); nodes = nodes.flatMap((n) => children(n).filter((c) => filterTest(f, c))); }
-          else throw new Error(`I can't read the bracket [${inner}]. Use [0], [*], ['key'] or [?(@.price < 10)].`);
-        } else throw new Error(`Unexpected “${s[i]}” at position ${i}. Use . or [ ] to step into the data.`);
-      }
-      return { ok: true, values: nodes };
-    } catch (e) { return { ok: false, error: e.message }; }
-  };
-  /** the display / comparison string of a JSON value */
-  X.jsonKey = (v) => (typeof v === 'string' ? v : JSON.stringify(v));
-
-  /* ---------------- XPath ---------------- */
-  X.xpath = function (expr, doc) {
-    if (!expr.trim()) return { ok: false, error: 'Type an XPath, e.g. //book/title' };
-    try {
-      const r = doc.evaluate(expr, doc, null, XPathResult.ANY_TYPE, null);
-      const vals = [];
-      if (r.resultType === XPathResult.NUMBER_TYPE) vals.push({ kind: 'number', text: String(r.numberValue) });
-      else if (r.resultType === XPathResult.STRING_TYPE) vals.push({ kind: 'string', text: r.stringValue });
-      else if (r.resultType === XPathResult.BOOLEAN_TYPE) vals.push({ kind: 'boolean', text: String(r.booleanValue) });
-      else {
-        let n;
-        while ((n = r.iterateNext())) {
-          if (n.nodeType === 2) vals.push({ kind: 'attribute', text: n.value, label: `@${n.name}` });
-          else if (n.nodeType === 3) vals.push({ kind: 'text', text: norm(n.data) });
-          else vals.push({ kind: 'element', text: norm(n.textContent), label: `<${n.tagName}>` });
-        }
-      }
-      return { ok: true, values: vals };
-    } catch (e) {
-      return { ok: false, error: 'That is not a valid XPath expression. Check the slashes, brackets and quotes.' };
-    }
-  };
-
   /** a random permutation of 0..n-1 (Fisher-Yates) */
   X.shuffled = function (n) {
     const a = Array.from({ length: n }, (_, i) => i);
@@ -201,8 +107,6 @@
     return a;
   };
 
-  /** same multiset of strings? */
-  X.sameStrings = (a, b) => a.length === b.length && [...a].sort().join('\u0001') === [...b].sort().join('\u0001');
 
   /* ---------------- tree views ---------------- */
   const esc = (s) => ERD.esc(s);

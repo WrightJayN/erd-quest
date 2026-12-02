@@ -6,7 +6,7 @@
 
   ERD.NORM_LEVELS = [
     {
-      id: 'n-enrol', title: 'Enrolment Mix-up', difficulty: 1, target: '3NF',
+      id: 'n-enrol', title: 'Enrolment Mix-up', difficulty: 1, target: '4NF',
       concepts: ['Candidate key', 'Partial dependency', '2NF'],
       prompt: `A college keeps everything about enrolments in <b>one table</b>. Each row says which student took which course and what grade they got.
 A student has one name, a course has one title, and a student gets <b>one grade per course</b>.`,
@@ -33,7 +33,7 @@ A student has one name, a course has one title, and a student gets <b>one grade 
       ],
     },
     {
-      id: 'n-emp', title: 'Employees & Departments', difficulty: 1, target: '3NF',
+      id: 'n-emp', title: 'Employees & Departments', difficulty: 1, target: '4NF',
       concepts: ['Transitive dependency', '3NF'],
       prompt: `A company stores each employee together with their department's details.
 Every employee works in <b>exactly one</b> department. Each department has one name and one phone number.`,
@@ -59,7 +59,7 @@ Every employee works in <b>exactly one</b> department. Each department has one n
       ],
     },
     {
-      id: 'n-clinic', title: 'Clinic Appointments', difficulty: 2, target: '3NF',
+      id: 'n-clinic', title: 'Clinic Appointments', difficulty: 2, target: '4NF',
       concepts: ['Two transitive dependencies', '3NF'],
       prompt: `A clinic records every appointment with the patient's and the doctor's details beside it.
 An appointment is for <b>one patient</b> with <b>one doctor</b> on one date. A doctor has one specialty.`,
@@ -86,7 +86,7 @@ An appointment is for <b>one patient</b> with <b>one doctor</b> on one date. A d
       ],
     },
     {
-      id: 'n-orders', title: 'Order Lines', difficulty: 2, target: '3NF',
+      id: 'n-orders', title: 'Order Lines', difficulty: 2, target: '4NF',
       concepts: ['Composite key', 'Partial + transitive', 'Lossless join'],
       prompt: `A shop keeps one row for each <b>product on each order</b>.
 An order belongs to one customer and has one date. A product has one name and one price. Each order line has a quantity.`,
@@ -114,7 +114,36 @@ An order belongs to one customer and has one date. A product has one name and on
       ],
     },
     {
-      id: 'n-project', title: 'Project Staffing', difficulty: 3, target: '3NF',
+      id: 'n-servicing', title: 'Car Servicing (Past Paper)', difficulty: 3, target: '4NF',
+      concepts: ['Multi-valued dependency', 'Partial + transitive', '4NF'],
+      prompt: `A garage records each <b>service job</b>. A job has one date, one customer and one mechanic. A job can use <b>several replacement parts</b>, and each part is listed on its own row.
+Customers and mechanics each have one name.`,
+      tip: 'The parts used on a job are independent of the other facts about the job. A fact that repeats for every part is a sign of redundancy.',
+      attrs: ['JobNo', 'ServiceDate', 'CustomerID', 'CustomerName', 'MechanicID', 'MechanicName', 'ReplacementPart'],
+      rows: [
+        ['J001', '02-Jun-2026', 'C101', 'John Brown', 'M01', 'David Green', 'Oil Filter'],
+        ['J001', '02-Jun-2026', 'C101', 'John Brown', 'M01', 'David Green', 'Engine Oil'],
+        ['J002', '04-Jun-2026', 'C102', 'Lisa Smith', 'M03', 'Karen White', 'Brake Pads'],
+        ['J002', '04-Jun-2026', 'C102', 'Lisa Smith', 'M03', 'Karen White', 'Brake Fluid'],
+        ['J003', '06-Jun-2026', 'C103', 'Mark Johnson', 'M02', 'Peter Lewis', 'Air Filter'],
+      ],
+      fds: ['JobNo -> ServiceDate, CustomerID, MechanicID', 'CustomerID -> CustomerName', 'MechanicID -> MechanicName'],
+      mvds: ['JobNo ->> ReplacementPart'],
+      anomaly: "John Brown's name and the job date repeat for every part. Add a new part to J001 and you must copy all the job details again; a job with no parts yet can't be recorded at all (the key includes ReplacementPart).",
+      hints: {
+        key: 'A job can have many parts, so JobNo alone repeats. What do you need to add to make each row unique?',
+        nf: 'JobNo → ServiceDate needs only part of the key (JobNo, ReplacementPart).',
+        decomp: 'Pull out the job facts, the customer, the mechanic, and keep one small table for the parts of each job (JobNo, ReplacementPart).',
+      },
+      answer: [
+        { name: 'Job', attrs: ['JobNo', 'ServiceDate', 'CustomerID', 'MechanicID'] },
+        { name: 'Customer', attrs: ['CustomerID', 'CustomerName'] },
+        { name: 'Mechanic', attrs: ['MechanicID', 'MechanicName'] },
+        { name: 'JobPart', attrs: ['JobNo', 'ReplacementPart'] },
+      ],
+    },
+    {
+      id: 'n-project', title: 'Project Staffing', difficulty: 3, target: '4NF',
       concepts: ['Chain of dependencies', 'Dependency preservation'],
       prompt: `A firm tracks <b>which employees work on which projects</b> and for how many hours.
 Each project has one name and one project manager. A manager has one phone number. Hours are recorded <b>per employee per project</b>.`,
@@ -168,6 +197,33 @@ A student has <b>one tutor per subject</b>. Each tutor teaches <b>exactly one su
       ],
       lesson: 'BCNF decomposition is always lossless but can lose a dependency. Here "a student has one tutor per subject" can no longer be enforced inside one table. That is the classic reason 3NF is sometimes preferred in practice.',
     },
+    {
+      id: 'n-hobby', title: 'Courses & Hobbies (4NF)', difficulty: 4, target: '4NF',
+      concepts: ['Multi-valued dependency', 'BCNF vs 4NF'],
+      prompt: `A student can take <b>several courses</b> and has <b>several hobbies</b>. Courses and hobbies have nothing to do with each other, but both are stored in the same table, so every course is paired with every hobby.`,
+      tip: 'This table has no functional dependencies at all, so it is already in BCNF. 4NF looks for independent multi-valued facts about the same attribute.',
+      attrs: ['StudentID', 'Course', 'Hobby'],
+      rows: [
+        [101, 'Database Design', 'Singing'],
+        [101, 'Database Design', 'Gaming'],
+        [101, 'Programming I', 'Singing'],
+        [101, 'Programming I', 'Gaming'],
+        [102, 'Physics', 'Cooking'],
+      ],
+      fds: [],
+      mvds: ['StudentID ->> Course', 'StudentID ->> Hobby'],
+      anomaly: "To record a new hobby for student 101 you must add a row for every course they take. To add a hobby for student 102 you must invent a course (\"???\"), or the hobby can't be stored.",
+      hints: {
+        key: 'There are no FDs, so every attribute is needed: the key is all three attributes together.',
+        nf: 'No FDs means no violations up to BCNF. Are Course and Hobby independent of each other for the same student?',
+        decomp: "One table per independent fact: the student's courses, and the student's hobbies.",
+      },
+      answer: [
+        { name: 'Student_Course', attrs: ['StudentID', 'Course'] },
+        { name: 'Student_Hobby', attrs: ['StudentID', 'Hobby'] },
+      ],
+      lesson: 'A relation can be in BCNF and still have redundancy. 4NF removes it by splitting independent multi-valued facts into separate tables.',
+    },
   ];
-  ERD.NORM_LEVELS.forEach((L) => { L.fds = L.fds.map(ERD.Norm.parseFD); });
+  ERD.NORM_LEVELS.forEach((L) => { L.fds = L.fds.map(ERD.Norm.parseFD); L.mvds = (L.mvds || []).map(ERD.Norm.parseFD); });
 })();

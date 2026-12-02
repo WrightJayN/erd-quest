@@ -34,8 +34,7 @@
         <div class="lvfoot"><span class="diff">${'●'.repeat(L.difficulty)}${'○'.repeat(4 - L.difficulty)}</span><span class="stars">${stars}</span>
         <span class="stagebadge ${st.done ? 'done' : ''}">Solved</span></div></div></button>`;
     }).join('');
-    const t = $('#raStars');
-    if (t) t.textContent = `${total} / ${ERD.RA_LEVELS.length * 3} ★`;
+    return { got: total, max: ERD.RA_LEVELS.length * 3 };
   };
 
   ERD.RA.open = function (id) {

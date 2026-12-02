@@ -6,7 +6,7 @@
   <title>ERD Quest</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=10">
+  <link rel="stylesheet" href="css/style.css?v=11">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,3 29,16 16,29 3,16' fill='%23f2b705' stroke='%23163a5f' stroke-width='3'/%3E%3C/svg%3E">
 </head>
 <body data-screen="home">
@@ -37,16 +37,19 @@
       </div>
       <div class="herostat"><div id="homeStars">0 ★</div><div class="muted small">stars earned</div><button class="btn ghost sm" onclick="document.getElementById('helpBtn').click()">How to play</button></div>
     </section>
-    <h2 class="sectiontitle">Part 1: ERDs <span class="muted small">draw it, then write the relations</span></h2>
+    <h2 class="sectiontitle">Part 1: ERDs &amp; Relational Notation <span class="muted small">draw it, then write the relations</span></h2>
     <section id="levelGrid" class="levelgrid"></section>
-    <h2 class="sectiontitle">Part 2: Normalization <span class="muted small">find the key, name the form, split the table</span> <span id="normStars" class="normstars"></span></h2>
+    <h2 class="sectiontitle">Part 2: Relational Model &amp; Normalization <span class="muted small">keys, integrity, anomalies, 1NF to 4NF</span> <span id="normStars" class="normstars"></span></h2>
+    <section id="normQ" class="levelgrid"></section>
     <section id="normGrid" class="levelgrid"></section>
-    <h2 class="sectiontitle">Part 3: Relational Algebra <span class="muted small">σ π ⋈ ∪ ∩ − × ÷: write the query, see the result</span> <span id="raStars" class="normstars"></span></h2>
+    <h2 class="sectiontitle">Part 3: Relational Algebra <span class="muted small">σ π ⋈ ∪ ∩ − ×: write the query, see the result</span> <span id="raStars" class="normstars"></span></h2>
     <section id="raGrid" class="levelgrid"></section>
-    <h2 class="sectiontitle">Part 4: JSON &amp; XML <span class="muted small">beyond tables: write it, query it, choose the right model</span> <span id="semiStars" class="normstars"></span></h2>
+    <section id="raQ" class="levelgrid"></section>
+    <h2 class="sectiontitle">Part 4: SQL <span class="muted small">SELECT, joins, aggregates, UPDATE, DELETE, CREATE, ALTER, views</span> <span id="sqlStars" class="normstars"></span></h2>
+    <section id="sqlGrid" class="levelgrid"></section>
+    <h2 class="sectiontitle">Part 5: Alternatives to Databases <span class="muted small">structured vs unstructured, NoSQL, JSON and XML</span> <span id="semiStars" class="normstars"></span></h2>
+    <section id="altQ" class="levelgrid"></section>
     <section id="semiGrid" class="levelgrid"></section>
-    <h2 class="sectiontitle">Part 5: Types of Database Systems <span class="muted small">relational, document, key-value, graph, column: when to use which</span> <span id="dbtStars" class="normstars"></span></h2>
-    <section id="dbtGrid" class="levelgrid"></section>
     <h2 class="sectiontitle">Final Exam <span class="muted small">everything mixed together, marked out of 100</span> <span id="examBest" class="normstars"></span></h2>
     <section id="examGrid" class="levelgrid"></section>
   </main>
@@ -54,7 +57,10 @@
   <!-- ================= FINAL EXAM ================= -->
   <main id="exam" class="screen hidden"><div id="examBody" class="normwrap"></div></main>
 
-  <!-- ================= DATABASE TYPES ================= -->
+  <!-- ================= SQL ================= -->
+  <main id="sqlpage" class="screen hidden"><div id="sqpBody" class="normwrap"></div></main>
+
+  <!-- ================= CONCEPT QUIZZES ================= -->
   <main id="dbt" class="screen hidden"><div id="dbtBody" class="normwrap"></div></main>
 
   <!-- ================= JSON & XML ================= -->
@@ -137,25 +143,27 @@
   <div id="toasts" class="toasts" aria-live="polite"></div>
   <div id="modal" class="modal hidden"></div>
 
-  <script src="js/model.js?v=10"></script>
-  <script src="js/levels.js?v=10"></script>
-  <script src="js/sqlgen.js?v=10"></script>
-  <script src="js/normalize.js?v=10"></script>
-  <script src="js/normlevels.js?v=10"></script>
-  <script src="js/normui.js?v=10"></script>
-  <script src="js/ra.js?v=10"></script>
-  <script src="js/ralevels.js?v=10"></script>
-  <script src="js/raui.js?v=10"></script>
-  <script src="js/semi.js?v=10"></script>
-  <script src="js/semilevels.js?v=10"></script>
-  <script src="js/semiui.js?v=10"></script>
-  <script src="js/dbtengine.js?v=10"></script>
-  <script src="js/dbtlevels.js?v=10"></script>
-  <script src="js/dbtui.js?v=10"></script>
-  <script src="js/examdata.js?v=10"></script>
-  <script src="js/examui.js?v=10"></script>
-  <script src="js/checker.js?v=10"></script>
-  <script src="js/editor.js?v=10"></script>
-  <script src="js/app.js?v=10"></script>
+  <script src="js/model.js?v=11"></script>
+  <script src="js/levels.js?v=11"></script>
+  <script src="js/sqlgen.js?v=11"></script>
+  <script src="js/normalize.js?v=11"></script>
+  <script src="js/normlevels.js?v=11"></script>
+  <script src="js/normui.js?v=11"></script>
+  <script src="js/ra.js?v=11"></script>
+  <script src="js/ralevels.js?v=11"></script>
+  <script src="js/raui.js?v=11"></script>
+  <script src="js/semi.js?v=11"></script>
+  <script src="js/semilevels.js?v=11"></script>
+  <script src="js/semiui.js?v=11"></script>
+  <script src="js/dbtlevels.js?v=11"></script>
+  <script src="js/dbtui.js?v=11"></script>
+  <script src="js/examdata.js?v=11"></script>
+  <script src="js/examui.js?v=11"></script>
+  <script src="js/sqlx.js?v=11"></script>
+  <script src="js/sqllevels.js?v=11"></script>
+  <script src="js/sqlui.js?v=11"></script>
+  <script src="js/checker.js?v=11"></script>
+  <script src="js/editor.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
 </body>
 </html>

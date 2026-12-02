@@ -132,7 +132,7 @@
   };
 
   /* ---------- sql.js, loaded on demand (asm.js build: no .wasm fetch, so it also works from file://) ---------- */
-  const SQLJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js';
+  const SQLJS_URL = 'js/vendor/sql-asm.js?v=11'; // sql.js 1.10.3 (asm.js build), bundled so SQL works offline
   let sqlPromise = null;
   ERD.loadSqlJs = function () {
     if (sqlPromise) return sqlPromise;

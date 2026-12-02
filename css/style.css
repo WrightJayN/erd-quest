@@ -76,7 +76,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
 /* ---------- top bar ---------- */
 .topbar { height: 56px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 8px; border: none; background: none; cursor: pointer; font-weight: 800; font-size: 18px; color: var(--navy); padding: 4px; }
-body[data-screen="home"] .gameonly, body[data-screen="norm"] .gameonly, body[data-screen="ra"] .gameonly, body[data-screen="semi"] .gameonly, body[data-screen="dbt"] .gameonly, body[data-screen="exam"] .gameonly { display: none !important; }
+body[data-screen="home"] .gameonly, body[data-screen="norm"] .gameonly, body[data-screen="ra"] .gameonly, body[data-screen="semi"] .gameonly, body[data-screen="dbt"] .gameonly, body[data-screen="exam"] .gameonly, body[data-screen="sqlpage"] .gameonly { display: none !important; }
 .levelinfo { display: flex; align-items: center; gap: 8px; font-weight: 800; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pill { background: var(--gold-soft); color: var(--ink); border: 1px solid var(--gold); border-radius: 99px; padding: 1px 9px; font-size: 12px; font-weight: 800; }
 .progress { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 120px; max-width: 360px; }
@@ -570,3 +570,19 @@ input.rename { position: absolute; z-index: 5; height: 34px; border: 2px solid v
 .exmark { display: inline-block; width: 18px; font-weight: 800; }
 .exqs { color: var(--muted); font-weight: 500; }
 .exrevbody { padding-top: 8px; }
+
+/* ---- SQL practice ---- */
+#sqlpage { overflow: auto; padding: 18px clamp(12px, 3vw, 36px) 48px; }
+.lvcard.sqlc .lvnum { background: #2b7a55; color: #fff; }
+.sqtbl { margin-bottom: 6px; }
+.sqtbl summary { cursor: pointer; font-size: 13px; }
+.sqtbl summary u { text-decoration-thickness: 2px; }
+.rowpick tbody tr { cursor: pointer; }
+.rowpick tbody tr:hover td { background: var(--gold-soft); }
+.rowpick tbody tr.picked td { background: var(--bad-soft); border-bottom-color: var(--bad); }
+.rowpick .rn { color: var(--muted); font-weight: 800; width: 28px; }
+.keyrow { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.keyrow .achip { padding: 1px 9px; font-size: 12px; }
+.achip.pkon { background: var(--gold); border-color: var(--gold); color: #15253a; text-decoration: underline; }
+.achip.fkon { background: var(--info-soft); border-color: var(--info); color: var(--ink); border-bottom-style: dashed; }
+.fdlist li.mvd { background: #f1e9ff; border-color: #8a5cf6; }

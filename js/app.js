@@ -73,14 +73,17 @@
     $('#levelGrid').innerHTML = cards + `<button class="lvcard sandbox" data-level="sandbox"><div class="lvnum">∞</div><div class="lvbody"><h3>Free Build Sandbox</h3><div class="chips"><span class="chip">Your own scenario</span><span class="chip">Auto relational notation</span></div><div class="lvfoot"><span class="muted">No marking, just structure checks</span></div></div></button>`;
     const total = ERD.LEVELS.reduce((s, L) => s + ((store.levels[L.id] || {}).stars || 0), 0);
     $('#homeStars').textContent = `${total} / ${ERD.LEVELS.length * 3} ★`;
-    ERD.Norm.renderHome($('#normGrid'));
-    ERD.RA.renderHome($('#raGrid'));
-    ERD.Semi.renderHome($('#semiGrid'));
-    ERD.DBT.renderHome($('#dbtGrid'));
+    const sum = (...r) => r.reduce((x, y) => ({ got: x.got + y.got, max: x.max + y.max }), { got: 0, max: 0 });
+    const show = (id, r) => { $(id).textContent = `${r.got} / ${r.max} ★`; };
+    show('#normStars', sum(ERD.Norm.renderHome($('#normGrid')), ERD.DBT.renderHome($('#normQ'), 'norm')));
+    show('#raStars', sum(ERD.RA.renderHome($('#raGrid')), ERD.DBT.renderHome($('#raQ'), 'ra')));
+    show('#sqlStars', ERD.SQLX.renderHome($('#sqlGrid')));
+    show('#semiStars', sum(ERD.Semi.renderHome($('#semiGrid')), ERD.DBT.renderHome($('#altQ'), 'alt')));
     ERD.EXAM.renderHome($('#examGrid'));
   }
   $('#examGrid').addEventListener('click', (e) => { if (e.target.closest('[data-exam]')) ERD.EXAM.open(); });
-  $('#dbtGrid').addEventListener('click', (e) => { const c = e.target.closest('[data-dbt]'); if (c) ERD.DBT.open(c.dataset.dbt); });
+  ['#normQ', '#raQ', '#altQ'].forEach((id) => $(id).addEventListener('click', (e) => { const c = e.target.closest('[data-dbt]'); if (c) ERD.DBT.open(c.dataset.dbt); }));
+  $('#sqlGrid').addEventListener('click', (e) => { const c = e.target.closest('[data-sql]'); if (c) ERD.SQLX.open(c.dataset.sql); });
   $('#semiGrid').addEventListener('click', (e) => { const c = e.target.closest('[data-semi]'); if (c) ERD.Semi.open(c.dataset.semi); });
   $('#raGrid').addEventListener('click', (e) => { const c = e.target.closest('[data-ra]'); if (c) ERD.RA.open(c.dataset.ra); });
   $('#levelGrid').addEventListener('click', (e) => { const c = e.target.closest('[data-level]'); if (c) openLevel(c.dataset.level); });
@@ -93,6 +96,7 @@
     $('#ra').classList.toggle('hidden', name !== 'ra');
     $('#semi').classList.toggle('hidden', name !== 'semi');
     $('#dbt').classList.toggle('hidden', name !== 'dbt');
+    $('#sqlpage').classList.toggle('hidden', name !== 'sqlpage');
     $('#exam').classList.toggle('hidden', name !== 'exam');
     document.body.dataset.screen = name;
     if (name === 'home') { S.levelId = null; renderHome(); }
@@ -789,6 +793,7 @@
   ERD.Semi.init(shared);
   ERD.DBT.init(shared);
   ERD.EXAM.init(shared);
+  ERD.SQLX.init(shared);
   renderHome();
   showScreen('home');
   if (!store.seenHelp) { store.seenHelp = true; save(); }
